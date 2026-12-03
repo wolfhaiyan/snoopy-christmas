@@ -38,7 +38,7 @@ export function initScene() {
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, CONFIG.render.pixelRatio));
     renderer.toneMapping = THREE.ReinhardToneMapping;
-    renderer.toneMappingExposure = 1.25;
+    renderer.toneMappingExposure = 1.65;
     container.appendChild(renderer.domElement);
 
     mainGroup = new THREE.Group();
@@ -60,24 +60,24 @@ function setupEnvironment() {
 }
 
 function setupLights() {
-    scene.add(new THREE.AmbientLight(0xd6e5ff, 0.55));
+    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
 
-    const innerLight = new THREE.PointLight(0x80baff, 2, 20);
+    const innerLight = new THREE.PointLight(0xffaa00, 2, 20);
     innerLight.position.set(0, 5, 0);
     mainGroup.add(innerLight);
 
-    const spotIce = new THREE.SpotLight(0xc4e0ff, 950);
-    spotIce.position.set(30, 40, 40);
-    spotIce.angle = 0.5;
-    spotIce.penumbra = 0.5;
-    scene.add(spotIce);
+    const spotGold = new THREE.SpotLight(0xffcc66, 1200);
+    spotGold.position.set(30, 40, 40);
+    spotGold.angle = 0.5;
+    spotGold.penumbra = 0.5;
+    scene.add(spotGold);
 
     // 蓝色背光，营造月光感
     const spotBlue = new THREE.SpotLight(0x6688ff, 800);
     spotBlue.position.set(-30, 20, -30);
     scene.add(spotBlue);
 
-    const fill = new THREE.DirectionalLight(0xb6d3ff, 0.7);
+    const fill = new THREE.DirectionalLight(0xffeebb, 0.8);
     fill.position.set(0, 0, 50);
     scene.add(fill);
 }
@@ -110,9 +110,9 @@ function setupPostProcessing() {
         new THREE.Vector2(window.innerWidth, window.innerHeight),
         1.5, 0.4, 0.85
     );
-    bloomPass.threshold = 0.65;
-    bloomPass.strength = 0.72;
-    bloomPass.radius = 0.58;
+    bloomPass.threshold = 0.62;
+    bloomPass.strength = 0.85;
+    bloomPass.radius = 0.55;
 
     composer = new EffectComposer(renderer);
     composer.addPass(new RenderPass(scene, camera));

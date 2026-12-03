@@ -10,7 +10,7 @@ export function damp(k, dt) {
     return 1 - Math.exp(-k * dt);
 }
 
-/** 生成拐杖糖的冰蓝与雪白斜条纹贴图。 */
+/** 生成拐杖糖的红白斜条纹贴图。 */
 export function createCaneTexture() {
     const canvas = document.createElement('canvas');
     canvas.width = 128;
@@ -19,7 +19,7 @@ export function createCaneTexture() {
 
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, 128, 128);
-    ctx.fillStyle = '#5b88c4';
+    ctx.fillStyle = '#880000';
     ctx.beginPath();
     for (let i = -128; i < 256; i += 32) {
         ctx.moveTo(i, 0);
