@@ -42,7 +42,14 @@ export function photoCount() {
  * 400 个 404，控制台和 Network 面板直接被刷满。现在改成读一个可选的
  * manifest.json：文件不存在就静默回退到示例图。
  */
-export async function loadInitialPhotos() {
+let initialPhotosReady = Promise.resolve();
+
+export function loadInitialPhotos() {
+    initialPhotosReady = loadInitialPhotoSet();
+    return initialPhotosReady;
+}
+
+async function loadInitialPhotoSet() {
     const local = await readManifest();
 
     if (local.length) {
@@ -196,4 +203,24 @@ export function handleImageUpload(event) {
             }
         );
     });
+}
+
+/** Replace the current visitor's photos without writing to the server. */
+export async function replacePhotos(urls) {
+    await initialPhotosReady;
+    for (let i = particleSystem.length - 1; i >= 0; i--) {
+        const particle = particleSystem[i];
+        if (particle.type !== 'PHOTO') continue;
+        particle.mesh.traverse(obj => {
+            // Photo planes own their resources; the frame geometry/material are shared.
+            if (obj.material?.map) {
+                obj.material.map.dispose();
+                obj.material.dispose();
+                obj.geometry.dispose();
+            }
+        });
+        particle.mesh.removeFromParent();
+        particleSystem.splice(i, 1);
+    }
+    await Promise.all(urls.map(loadPhoto));
 }
