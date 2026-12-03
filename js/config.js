@@ -5,11 +5,11 @@
 
 export const CONFIG = {
     colors: {
-        bg: 0x10162e,            // 深邃午夜蓝
-        fog: 0x10162e,
-        champagneGold: 0xf6d577,
-        deepGreen: 0x24594d,
-        accentRed: 0xb74742,
+        bg: 0x0b1430,            // 深邃午夜蓝
+        fog: 0x0b1430,
+        iceBlue: 0x80b9ed,
+        deepBlue: 0x1d3d70,
+        periwinkle: 0x668fce,
     },
 
     /**

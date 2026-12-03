@@ -1,5 +1,5 @@
 /**
- * 树身：装饰物（方块 / 球 / 拐杖糖）、顶端的星星、悬浮金尘。
+ * 树身：装饰物（方块 / 球 / 拐杖糖）、顶端的星星、悬浮蓝色星尘。
  *
  * 装饰物和金尘全部走 InstancedMesh：同一种「几何体 + 材质」的组合只提交一次
  * draw call。合起来 3500 个粒子从 3500 次 draw call 降到 6 次，
@@ -31,42 +31,37 @@ export function createTree() {
     };
 
     const mat = {
-        gold: new THREE.MeshStandardMaterial({
-            color: CONFIG.colors.champagneGold,
-            metalness: 1.0, roughness: 0.1,
-            envMapIntensity: 2.0,
-            emissive: 0x443300, emissiveIntensity: 0.3,
+        ice: new THREE.MeshPhysicalMaterial({
+            color: CONFIG.colors.iceBlue, metalness: 0.72, roughness: 0.16,
+            clearcoat: 1.0, envMapIntensity: 1.5,
+            emissive: 0x4176bc, emissiveIntensity: 0.17,
         }),
-        green: new THREE.MeshStandardMaterial({
-            color: CONFIG.colors.deepGreen,
-            metalness: 0.2, roughness: 0.8,
-            emissive: 0x002200, emissiveIntensity: 0.2,
+        midnight: new THREE.MeshStandardMaterial({
+            color: CONFIG.colors.deepBlue, metalness: 0.25, roughness: 0.55,
+            emissive: 0x11264b, emissiveIntensity: 0.18,
         }),
-        red: new THREE.MeshPhysicalMaterial({
-            color: CONFIG.colors.accentRed,
-            metalness: 0.3, roughness: 0.2, clearcoat: 1.0,
-            emissive: 0x330000,
+        pearl: new THREE.MeshPhysicalMaterial({
+            color: CONFIG.colors.periwinkle, metalness: 0.25, roughness: 0.22,
+            clearcoat: 1.0, emissive: 0x355f9a, emissiveIntensity: 0.15,
         }),
         cane: new THREE.MeshStandardMaterial({ map: createCaneTexture(), roughness: 0.4 }),
     };
 
-    // 每种装饰物的出现权重，加起来是 1
+    // One blue palette, with tonal depth and varied finishes instead of contrasting colors.
     const kinds = [
-        { type: 'BOX',          geo: geo.box,    mat: mat.green, weight: 0.40 },
-        { type: 'GOLD_BOX',     geo: geo.box,    mat: mat.gold,  weight: 0.30 },
-        { type: 'GOLD_SPHERE',  geo: geo.sphere, mat: mat.gold,  weight: 0.22 },
-        { type: 'RED',          geo: geo.sphere, mat: mat.red,   weight: 0.05 },
-        { type: 'CANE',         geo: geo.cane,   mat: mat.cane,  weight: 0.03 },
+        { type: 'BOX', geo: geo.box, mat: mat.midnight, weight: 0.25 },
+        { type: 'ICE_BOX', geo: geo.box, mat: mat.ice, weight: 0.14 },
+        { type: 'ICE_SPHERE', geo: geo.sphere, mat: mat.ice, weight: 0.21 },
+        { type: 'PEARL', geo: geo.sphere, mat: mat.pearl, weight: 0.15 },
+        { type: 'CANE', geo: geo.cane, mat: mat.cane, weight: 0.03 },
     ];
-
-    // InstancedMesh 的容量必须提前确定，所以先掷骰子决定每种各有几个
-    // Warm gold returns alongside the vintage colored bulbs; weights sum to one.
-    kinds[0].weight=0.30; kinds[1].weight=0.18; kinds[2].weight=0.18;
-    kinds[3].weight=0.09; kinds[4].weight=0.03;
-    for (const color of [0x4a9eb8,0x9b73c3,0xdb607f,0x65a65b]) {
-        const material=new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:0.34,roughness:0.25,metalness:0.25});
+    for (const color of [0x689fdb,0x8ab9e8,0xb0d3f4,0x819fd7]) {
+        const material = new THREE.MeshPhysicalMaterial({
+            color, emissive: color, emissiveIntensity: 0.17,
+            roughness: 0.18, metalness: 0.35, clearcoat: 1.0,
+        });
         lightMaterials.push(material);
-        kinds.push({type:'RED',geo:geo.sphere,mat:material,weight:0.055});
+        kinds.push({ type:'BLUE_LIGHT', geo:geo.sphere, mat:material, weight:0.055 });
     }
     const assignments = rollKinds(kinds, CONFIG.particles.count);
 
@@ -121,7 +116,7 @@ function makeInstancedMesh(geometry, material, count) {
  */
 export function updateStar() {
     const time=clock.elapsedTime;
-    lightMaterials.forEach((m,i)=>{m.emissiveIntensity=0.34+0.10*Math.sin(time*1.35+i*1.9)});
+    lightMaterials.forEach((m,i)=>{m.emissiveIntensity=0.17+0.06*Math.sin(time*1.35+i*1.9)});
     if(glints){
         glints.material.uniforms.uTime.value=time;
         const positions=glints.geometry.attributes.position;
@@ -133,7 +128,7 @@ export function updateStar() {
     star.lookAt(camera.position);
 
     // 轻微的明暗呼吸，让树顶不至于死板
-    star.material.emissiveIntensity = 1.0 + 0.35 * Math.sin(clock.elapsedTime * 1.6);
+    star.material.emissiveIntensity = 0.55 + 0.15 * Math.sin(clock.elapsedTime * 1.6);
 }
 
 function createStar() {
@@ -162,8 +157,8 @@ function createStar() {
     geometry.center();
 
     const material = new THREE.MeshStandardMaterial({
-        color: 0xffdd88,
-        emissive: 0xffaa00, emissiveIntensity: 1.0,
+        color: 0xc0e0ff,
+        emissive: 0x6aa5ff, emissiveIntensity: 0.55,
         metalness: 1.0, roughness: 0,
     });
 
@@ -172,13 +167,13 @@ function createStar() {
     return star;
 }
 
-/** 悬浮的金色尘埃，只在「散开」状态下可见。 */
+/** 悬浮的冰蓝色尘埃，只在「散开」状态下可见。 */
 export function createDust() {
     const count = CONFIG.particles.dustCount;
     if (!count) return;
 
     const geometry = new THREE.TetrahedronGeometry(0.08, 0);
-    const material = new THREE.MeshBasicMaterial({ color: 0xffeebb, transparent: true, opacity: 0.8 });
+    const material = new THREE.MeshBasicMaterial({ color: 0xbbd9ff, transparent: true, opacity: 0.8 });
     const instanced = makeInstancedMesh(geometry, material, count);
 
     for (let i = 0; i < count; i++) {
@@ -204,7 +199,7 @@ function createGlints(){
         void main(){vec2 p=(gl_PointCoord-.5)*2.0;float r=length(p);
         float core=exp(-r*r*22.0);float cross=exp(-abs(p.x)*23.0)*exp(-abs(p.y)*3.0)+exp(-abs(p.y)*23.0)*exp(-abs(p.x)*3.0);
         float a=(core*.7+cross*strength*.6)*smoothstep(1.0,.6,r);
-        gl_FragColor=vec4(1.0,.86,.54,a*(.22+strength*.78));}`
+        gl_FragColor=vec4(.58,.79,1.0,a*(.18+strength*.62));}`
     });
     glints=new THREE.Points(geometry,material);glints.frustumCulled=false;mainGroup.add(glints);
 }
